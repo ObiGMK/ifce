@@ -894,11 +894,10 @@ scene.fog = new THREE.Fog(0xc8d0dc, 10, 22);
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 80);
 camera.position.set(0, 1.55, 4.5);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = false;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.6;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1008,10 +1007,10 @@ for (let i = 0; i < 17; i++) seatFabricVariants.push(makeSeatFabricVariant(i));
 scene.add(new THREE.AmbientLight(0xfff5e8, 1.6));
 scene.add(new THREE.HemisphereLight(0xeef4ff, 0x887766, 0.8));
 
-// Overhead spots every 2 rows
+// Overhead spots (reduced count — forward renderer cost scales with light count)
 const CL = 16, CR = 3.3, floorY = 0;
-for (let z = -7; z <= 7; z += 1.6) {
-  const sp = new THREE.SpotLight(0xfff6ee, 2.0, 5, Math.PI*0.3, 0.65);
+for (let z = -6; z <= 6; z += 6) {
+  const sp = new THREE.SpotLight(0xfff6ee, 2.6, 12, Math.PI*0.4, 0.6);
   sp.position.set(0, 2.6, z);
   sp.target.position.set(0, 0, z);
   scene.add(sp); scene.add(sp.target);
@@ -1022,10 +1021,10 @@ const stripLight = new THREE.PointLight(0x9080dd, 0.5, 14);
 stripLight.position.set(0, 2.5, 0);
 scene.add(stripLight);
 
-// Window daylight
-for (let z = -7; z <= 7; z += 0.86) {
+// Window daylight (a few wide-range glows instead of one per window)
+for (let z = -4; z <= 4; z += 4) {
   for (const xS of [-3.0, 3.0]) {
-    const wl = new THREE.PointLight(0xd4e8ff, 0.6, 4);
+    const wl = new THREE.PointLight(0xd4e8ff, 1.1, 14);
     wl.position.set(xS, 1.5, z);
     scene.add(wl);
   }
